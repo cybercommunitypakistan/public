@@ -9,6 +9,7 @@ export const PERMISSION_GROUPS = {
   General: {
     'dashboard.view': 'See the dashboard',
     'media.upload': 'Upload images',
+    'portal.access': 'Use the ambassador portal',
   },
   Site: {
     'settings.manage': 'Edit site settings & logo',
@@ -37,6 +38,19 @@ export const PERMISSION_GROUPS = {
     'security.view': 'See security log, honeypot hits, blocked IPs',
     'security.manage': 'Block / unblock IPs, security settings',
   },
+  Certificates: {
+    'certificates.view': 'See issued certificates',
+    'certificates.issue': 'Issue, email and revoke certificates',
+    'certificates.manage': 'Create and edit certificate templates',
+  },
+  'Ambassador programme': {
+    'amb.view': 'See the programme (members, structure, reports)',
+    'amb.applications': 'Review applications, open / close recruitment',
+    'amb.members': 'Create, edit, appoint, suspend members',
+    'amb.structure': 'Edit provinces, cities, institutions, teams, designations',
+    'amb.review': 'Assign tasks, review activities, reports and proposals, give awards',
+    'amb.settings': 'Programme settings',
+  },
 } as const;
 
 type Groups = typeof PERMISSION_GROUPS;
@@ -58,5 +72,12 @@ export const DEFAULT_ROLES: { slug: string; name: string; description: string; s
     slug: 'event-manager', name: 'Event manager', description: 'Events, forms and registrations.',
     permissions: ['dashboard.view', 'media.upload', 'events.manage', 'forms.manage', 'submissions.view', 'submissions.export'],
   },
+  {
+    slug: 'programme-manager', name: 'Programme manager', description: 'Runs the ambassador programme and certificates.',
+    permissions: ['dashboard.view', 'media.upload', 'portal.access', 'certificates.view', 'certificates.issue', 'certificates.manage', 'amb.view', 'amb.applications', 'amb.members', 'amb.structure', 'amb.review', 'amb.settings'],
+  },
+  // Every ambassador account gets this role. It opens the portal only — never the admin panel.
+  // What an ambassador can do inside the portal comes from their appointments, not from this role.
+  { slug: 'ambassador', name: 'Ambassador', description: 'Portal access only. Leadership rights come from appointments.', system: true, permissions: ['portal.access'] },
   { slug: 'author', name: 'Author', description: 'Writes posts; an editor publishes them.', permissions: ['dashboard.view', 'media.upload', 'blog.write'] },
 ];

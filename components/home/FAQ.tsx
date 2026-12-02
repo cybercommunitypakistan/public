@@ -43,7 +43,7 @@ export default function FAQ({ intro: faqIntro, faqs }: Props) {
             <p data-f-fade className="font-mono text-[11px] uppercase tracking-[0.22em] text-emerald">
               // {faqIntro.eyebrow}
             </p>
-            <h2 id="faq-title" className="mt-4 font-display text-[clamp(40px,4.6vw,84px)] font-black uppercase leading-[0.88] tracking-[-0.05em]">
+            <h2 id="faq-title" className="mt-4 font-display text-[clamp(30px,9.4vw,40px)] lg:text-[clamp(40px,4.6vw,84px)] font-black uppercase leading-[0.88] tracking-[-0.05em]">
               {faqIntro.title.map((l) => (
                 <span key={l} className="block overflow-hidden pb-[0.04em]">
                   <span data-f-word className="block">

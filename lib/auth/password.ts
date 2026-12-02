@@ -2,6 +2,7 @@
 // FILE: lib/auth/password.ts — bcrypt hashing + password policy
 // =============================================================================
 import 'server-only';
+import { randomInt } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 
 const ROUNDS = 12;
@@ -28,4 +29,14 @@ export function passwordProblem(pw: string, email = ''): string | null {
   const local = email.split('@')[0]?.toLowerCase();
   if (local && local.length > 3 && low.includes(local)) return 'Don’t include your email name in the password.';
   return null;
+}
+
+/** 14 characters without look-alikes (0/O, 1/l/I); always passes passwordProblem(). For accounts created by an admin. */
+export function tempPassword(): string {
+  const sets = ['abcdefghjkmnpqrstuvwxyz', 'ABCDEFGHJKMNPQRSTUVWXYZ', '23456789', '#%+=?'];
+  const out = sets.map((s) => s[randomInt(s.length)]);
+  const all = sets.slice(0, 3).join('');
+  while (out.length < 14) out.push(all[randomInt(all.length)]);
+  for (let i = out.length - 1; i > 0; i--) { const j = randomInt(i + 1); [out[i], out[j]] = [out[j], out[i]]; }
+  return out.join('');
 }

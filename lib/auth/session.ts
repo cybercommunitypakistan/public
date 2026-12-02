@@ -30,6 +30,8 @@ export type CurrentUser = {
   roleSlug: string;
   permissions: Permission[];
   sessionId: string;
+  /** true until the person replaces a temporary password with their own */
+  mustChangePassword: boolean;
 };
 
 export async function createSession(userId: string) {
@@ -92,5 +94,6 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     roleSlug: role.slug,
     permissions: role.permissions as Permission[],
     sessionId: String(session._id),
+    mustChangePassword: Boolean(user.mustChangePassword),
   };
 });

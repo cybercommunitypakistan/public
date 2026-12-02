@@ -44,6 +44,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: 'https', hostname: 'res.cloudinary.com' }],
     formats: ['image/avif', 'image/webp'],
   },
+  // the certificate fonts are read from disk at run time: make sure Vercel ships them with every function that renders a PDF
+  outputFileTracingIncludes: { '/**': ['./modules/certificates/fonts/*.ttf'] },
   experimental: {
     optimizePackageImports: ['@gsap/react', 'gsap', 'lenis'],
     serverActions: { bodySizeLimit: '6mb' },

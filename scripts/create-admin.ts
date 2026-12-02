@@ -26,7 +26,7 @@ function weak(pw: string) {
 }
 
 async function main() {
-  const uri = process.env.MONGODB_URI || ''; if (!uri) throw new Error('MONGODB_URI is not set');
+  const uri = process.env.MONGODB_URI; if (!uri) throw new Error('MONGODB_URI is not set');
   const roleSlug = process.argv.includes('--role') ? process.argv[process.argv.indexOf('--role') + 1] : 'owner';
   await mongoose.connect(uri);
   const role = await Role.findOne({ slug: roleSlug });

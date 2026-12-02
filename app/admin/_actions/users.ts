@@ -127,7 +127,7 @@ export async function changeOwnPassword(_p: ActionState, fd: FormData): Promise<
   if (next !== confirm) return fail('The new passwords don’t match.', { confirm: 'Doesn’t match' });
   if (next === current) return fail('Choose a different password.');
   const problem = passwordProblem(next, me.email); if (problem) return fail(problem, { next: problem });
-  await User.updateOne({ _id: me.id }, { $set: { passwordHash: await hashPassword(next), passwordChangedAt: new Date() } });
+  await User.updateOne({ _id: me.id }, { $set: { passwordHash: await hashPassword(next), passwordChangedAt: new Date(), mustChangePassword: false } });
   await revokeUserSessions(me.id);
   await audit(me, 'account.password', `user:${me.email}`);
   return ok('Password changed. Sign in again with the new password.', '/admin/login');

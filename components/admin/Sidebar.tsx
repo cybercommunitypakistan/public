@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { logout } from '@/app/admin/_actions/auth';
 import type { Permission } from '@/lib/auth/permissions';
+import { MODULE_NAV } from '@/modules/registry';
 import { cx } from './ui';
 
 const I = {
@@ -24,8 +25,8 @@ const I = {
   user: 'M20 21a8 8 0 1 0-16 0M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
 };
 
-type Item = { href: string; label: string; icon: keyof typeof I; perm?: Permission };
-const GROUPS: { title: string; items: Item[] }[] = [
+type Item = { href: string; label: string; icon: string; perm?: Permission };
+const CORE: { title: string; items: Item[] }[] = [
   { title: 'Overview', items: [{ href: '/admin', label: 'Dashboard', icon: 'dash', perm: 'dashboard.view' }] },
   { title: 'Content', items: [
     { href: '/admin/pages', label: 'Pages', icon: 'page', perm: 'pages.edit' },
@@ -47,53 +48,55 @@ const GROUPS: { title: string; items: Item[] }[] = [
     { href: '/admin/security', label: 'Security', icon: 'shield', perm: 'security.view' },
   ] },
 ];
+// Overview → modules (ambassadors, certificates…) → the rest. Modules register themselves in modules/registry.ts.
+const GROUPS = [CORE[0], ...MODULE_NAV, ...CORE.slice(1)];
+const iconPath = (icon: string) => (I as Record<string, string>)[icon] ?? icon;
 
 export default function Sidebar({ user }: { user: { name: string; email: string; role: string; permissions: Permission[] } }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const active = (href: string) => (href === '/admin' ? path === '/admin' : path.startsWith(href));
+  const all = GROUPS.flatMap((g) => g.items.map((i) => i.href));
+  // the longest matching link wins, so /admin/ambassadors/members doesn't also light up /admin/ambassadors
+  const current = all.filter((h) => path === h || path.startsWith(`${h}/`)).sort((a, b) => b.length - a.length)[0];
+  const active = (href: string) => href === current;
 
   const nav = (
-    <nav className="flex h-full flex-col">
-      <Link href="/admin" className="flex items-center gap-3 px-5 py-6">
-        <span className="grid size-9 place-items-center rounded-xl bg-emerald text-ink">
-          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2"><path d={I.shield} /></svg>
+    <nav className="flex h-full flex-col" aria-label="Admin">
+      <Link href="/admin" className="flex h-[60px] shrink-0 items-center gap-3 border-b border-white/[0.06] px-5">
+        <span className="grid size-8 place-items-center rounded-lg bg-emerald text-ink">
+          <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="2"><path d={I.shield} /></svg>
         </span>
-        <span>
-          <span className="block font-display text-[15px] font-black uppercase leading-none tracking-tight">CCP Admin</span>
-          <span className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-paper/40">Control room</span>
-        </span>
+        <span className="text-[14px] font-bold tracking-tight">CCP Admin</span>
       </Link>
-      <div className="flex-1 space-y-6 overflow-y-auto px-3 pb-6">
+      <div className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
         {GROUPS.map((g) => {
           const items = g.items.filter((i) => !i.perm || user.permissions.includes(i.perm));
           if (!items.length) return null;
           return (
             <div key={g.title}>
-              <p className="px-3 pb-2 font-mono text-[9.5px] uppercase tracking-[0.22em] text-paper/30">{g.title}</p>
+              <p className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-paper/35">{g.title}</p>
               {items.map((i) => (
-                <Link key={i.href} href={i.href} onClick={() => setOpen(false)}
-                  className={cx('group flex items-center gap-3 rounded-xl px-3 py-2 text-[13.5px] transition', active(i.href) ? 'bg-emerald/12 text-paper' : 'text-paper/60 hover:bg-white/[0.04] hover:text-paper')}>
-                  <svg viewBox="0 0 24 24" className={cx('size-[18px] shrink-0', active(i.href) ? 'text-emerald' : 'text-paper/40 group-hover:text-paper/70')} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={I[i.icon]} /></svg>
+                <Link key={i.href} href={i.href} onClick={() => setOpen(false)} aria-current={active(i.href) ? 'page' : undefined}
+                  className={cx('flex items-center gap-3 rounded-lg px-3 py-[7px] text-[13.5px]', active(i.href) ? 'bg-emerald/15 font-semibold text-paper' : 'text-paper/65 hover:bg-white/[0.05] hover:text-paper')}>
+                  <svg viewBox="0 0 24 24" className={cx('size-[17px] shrink-0', active(i.href) ? 'text-emerald-soft' : 'text-paper/40')} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={iconPath(i.icon)} /></svg>
                   {i.label}
-                  {active(i.href) && <span className="ml-auto h-4 w-1 rounded-full bg-emerald" />}
                 </Link>
               ))}
             </div>
           );
         })}
       </div>
-      <div className="border-t border-white/[0.06] p-3">
-        <Link href="/admin/account" className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-white/[0.04]">
-          <span className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-emerald to-emerald-soft font-bold text-ink">{user.name.charAt(0).toUpperCase()}</span>
+      <div className="shrink-0 border-t border-white/[0.06] p-3">
+        <Link href="/admin/account" className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-white/[0.05]">
+          <span className="grid size-8 place-items-center rounded-full bg-emerald/20 text-[13px] font-bold text-emerald-soft">{user.name.charAt(0).toUpperCase()}</span>
           <span className="min-w-0">
             <span className="block truncate text-[13px] font-semibold">{user.name}</span>
-            <span className="block truncate font-mono text-[10px] uppercase tracking-[0.14em] text-emerald/80">{user.role}</span>
+            <span className="block truncate text-[11.5px] text-paper/45">{user.role}</span>
           </span>
         </Link>
         <div className="mt-1 flex gap-1">
-          <a href="/" target="_blank" className="flex-1 rounded-lg px-3 py-2 text-center text-[12px] text-paper/50 hover:bg-white/[0.04] hover:text-paper">View site ↗</a>
-          <form action={logout} className="flex-1"><button className="w-full rounded-lg px-3 py-2 text-[12px] text-paper/50 hover:bg-rose/10 hover:text-rose">Sign out</button></form>
+          <a href="/" target="_blank" rel="noreferrer" className="flex-1 rounded-lg px-3 py-1.5 text-center text-[12px] text-paper/55 hover:bg-white/[0.05] hover:text-paper">View site ↗</a>
+          <form action={logout} className="flex-1"><button className="w-full rounded-lg px-3 py-1.5 text-[12px] text-paper/55 hover:bg-rose/10 hover:text-rose">Sign out</button></form>
         </div>
       </div>
     </nav>
@@ -101,12 +104,12 @@ export default function Sidebar({ user }: { user: { name: string; email: string;
 
   return (
     <>
-      <div className="fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b border-white/[0.06] bg-ink-deep/90 px-4 py-3 backdrop-blur lg:hidden">
-        <span className="font-display text-sm font-black uppercase">CCP Admin</span>
-        <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Menu" className="rounded-lg border border-white/10 px-3 py-1.5 text-[12px]">{open ? 'Close' : 'Menu'}</button>
+      <div className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between border-b border-white/[0.06] bg-ink px-4 lg:hidden">
+        <span className="text-[14px] font-bold">CCP Admin</span>
+        <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="admin-nav" className="rounded-lg border border-white/12 px-3 py-1.5 text-[12.5px]">{open ? 'Close' : 'Menu'}</button>
       </div>
       {open && <div className="fixed inset-0 z-40 bg-black/60 lg:hidden" onClick={() => setOpen(false)} />}
-      <aside className={cx('fixed inset-y-0 left-0 z-50 w-[264px] border-r border-white/[0.06] bg-ink transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0', open ? 'translate-x-0' : '-translate-x-full')}>
+      <aside id="admin-nav" className={cx('fixed inset-y-0 left-0 z-50 w-[248px] border-r border-white/[0.06] bg-ink lg:translate-x-0', open ? 'translate-x-0' : '-translate-x-full')}>
         {nav}
       </aside>
     </>

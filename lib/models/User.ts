@@ -18,6 +18,7 @@ export interface IUser {
   lastLoginAt: Date | null;
   lastLoginIp: string | null;
   passwordChangedAt: Date;
+  mustChangePassword: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -34,6 +35,7 @@ const UserSchema = new Schema<IUser>(
     lastLoginAt: { type: Date, default: null },
     lastLoginIp: { type: String, default: null },
     passwordChangedAt: { type: Date, default: () => new Date() },
+    mustChangePassword: { type: Boolean, default: false },
   },
   { timestamps: true, collection: 'users' },
 );

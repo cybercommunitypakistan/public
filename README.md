@@ -68,3 +68,17 @@ Production: `pnpm build && pnpm start`. On Vercel, add the same env vars. Behind
 | `lib/forms/` | form schema + public submit action |
 | `components/admin/` | admin UI (ObjectEditor, BlocksEditor, FormBuilder, MarkdownEditor…) |
 | `components/blocks/`, `components/cms/` | public renderers |
+
+---
+
+## Update: ambassador programme, certificates, portal
+
+* **Modules** live in `/modules` and plug in through `modules/registry.ts`:
+  `modules/ambassadors` (see its README) and `modules/certificates`.
+* **Admin panel** `/admin` and **ambassador portal** `/portal` have their own layouts: fixed sidebar, no public
+  header/footer, no animation. There is deliberately no `app/layout.tsx`.
+* **Certificates**: Admin → Certificates → Templates (upload the picture, place the fields) → Issue (one or a CSV).
+  Public check at `/verify`. Files go to Cloudflare R2 when the `R2_*` variables are set, otherwise to MongoDB.
+* **Prisma is gone.** The app uses MongoDB through Mongoose only; there is no `postinstall` step.
+* New environment variables are listed in `.env.example`.
+* After deploying: `pnpm db:seed` (adds the new permissions to the Owner role) and `pnpm amb:seed`.

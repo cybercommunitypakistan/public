@@ -8,7 +8,7 @@
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { db } from '@/lib/db';
-import { User } from '@/lib/models';
+import { Role, User } from '@/lib/models';
 import { verifyPassword } from '@/lib/auth/password';
 import { createSession, destroySession, getCurrentUser } from '@/lib/auth/session';
 import { rateLimit, resetRateLimit } from '@/lib/security/rateLimit';
@@ -67,12 +67,14 @@ export async function login(_prev: ActionState, fd: FormData): Promise<ActionSta
   await destroySession(); // rotate: never reuse a pre-login session
   await createSession(String(user._id));
   await audit({ id: String(user._id), email } as never, 'auth.login', `user:${user._id}`);
-  redirect('/admin');
+  // portal-only accounts (ambassadors) never land in the admin panel
+  const role = await Role.findById(user.role).select('permissions').lean();
+  redirect(role?.permissions.includes('dashboard.view') ? '/admin' : '/portal');
 }
 
 export async function logout() {
   const user = await getCurrentUser();
   if (user) await audit(user, 'auth.logout', `user:${user.id}`);
   await destroySession();
-  redirect('/admin/login');
+  redirect(user && !user.permissions.includes('dashboard.view') ? '/portal/login' : '/admin/login');
 }
