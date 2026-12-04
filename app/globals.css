@@ -1,6 +1,8 @@
+
 /* ============================================================================
    FILE: app/globals.css
-   Tailwind v4 + Cyber Community Pakistan tokens.
+   Tailwind v4 + Cyber Community Pakistan
+   Public Site / Admin / Ambassador Portal
    ============================================================================ */
 
 @import "tailwindcss";
@@ -9,136 +11,418 @@
   --color-paper: #f3f5f4;
   --color-ink: #071a2b;
   --color-ink-2: #0c2740;
-  --color-ink-deep: #04111d; /* footer */
+  --color-ink-deep: #04111d;
   --color-emerald: #14b87a;
   --color-emerald-soft: #5fe0aa;
-  --color-rose: #ff7aa8; /* SecureHer accent */
+  --color-rose: #ff7aa8;
 
   --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Archivo Variable", "Arial Black", Impact, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
 }
 
+/* ============================================================================
+   GLOBAL BASE
+   ============================================================================ */
+
 @layer base {
-  /* Native page scrollbar hidden — see components/layout/ScrollIndicator.tsx */
   html {
     scrollbar-width: none;
     -ms-overflow-style: none;
+    background: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
+
   html::-webkit-scrollbar,
   body::-webkit-scrollbar {
     display: none;
   }
 
-  html {
-    background: var(--color-ink);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
   body {
     background: var(--color-ink);
     color: var(--color-paper);
     font-family: var(--font-sans);
   }
+
   ::selection {
     background: var(--color-emerald);
     color: var(--color-ink);
   }
 }
 
-/* Hide the native scrollbar but keep scrolling (wheel, touch, keyboard) */
 @utility no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
+
   &::-webkit-scrollbar {
     display: none;
   }
 }
 
-/* Hidden until the hero intro (GSAP) reveals them — avoids a flash on load */
+/* ============================================================================
+   PUBLIC SITE EFFECTS
+   ============================================================================ */
+
 [data-fx] {
   visibility: hidden;
 }
 
-/* Program cards: equaliser bars + ripple rings */
 @keyframes eq {
-  0%, 100% { transform: scaleY(0.35); }
-  50% { transform: scaleY(1); }
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+
+  50% {
+    transform: scaleY(1);
+  }
 }
+
 @keyframes ripple {
-  0% { transform: scale(1); opacity: 0.8; }
-  100% { transform: scale(2.6); opacity: 0; }
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
 }
 
-/* SecureHer floating chips */
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
-/* Team card scan line */
 @keyframes team-scan {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(320%); }
+  0% {
+    transform: translateY(-100%);
+  }
+
+  100% {
+    transform: translateY(320%);
+  }
 }
 
-/* Scroll cue line in the hero */
 @keyframes scrollcue {
-  0% { transform: translateY(-100%); }
-  60%, 100% { transform: translateY(200%); }
-}
+  0% {
+    transform: translateY(-100%);
+  }
 
-/* ---------- CMS rich text (blog posts, Text blocks, event details) ---------- */
-.cms-prose { color: color-mix(in srgb, var(--color-paper) 82%, transparent); font-size: 17.5px; line-height: 1.75; }
-.cms-prose > * + * { margin-top: 1.15em; }
-.cms-prose h2, .cms-prose h3, .cms-prose h4 { color: var(--color-paper); font-family: var(--font-display); font-weight: 900; text-transform: uppercase; letter-spacing: -0.03em; line-height: 0.98; }
-.cms-prose h2 { font-size: clamp(30px, 3.4vw, 46px); margin-top: 1.8em; }
-.cms-prose h3 { font-size: clamp(22px, 2.4vw, 30px); margin-top: 1.6em; }
-.cms-prose h4 { font-size: 20px; margin-top: 1.4em; }
-.cms-prose a { color: var(--color-emerald); text-decoration: underline; text-underline-offset: 3px; }
-.cms-prose a:hover { color: var(--color-emerald-soft); }
-.cms-prose strong { color: var(--color-paper); }
-.cms-prose ul, .cms-prose ol { padding-left: 1.3em; }
-.cms-prose ul { list-style: none; }
-.cms-prose ul > li { position: relative; }
-.cms-prose ul > li::before { content: ""; position: absolute; left: -1.05em; top: 0.72em; width: 7px; height: 7px; background: var(--color-emerald); transform: rotate(45deg); }
-.cms-prose ol { list-style: decimal; }
-.cms-prose li + li { margin-top: 0.4em; }
-.cms-prose blockquote { border-left: 3px solid var(--color-emerald); padding: 0.2em 0 0.2em 1.2em; font-size: 1.2em; color: var(--color-paper); font-style: italic; }
-.cms-prose code { font-family: var(--font-mono); font-size: 0.86em; background: color-mix(in srgb, var(--color-paper) 8%, transparent); padding: 0.15em 0.4em; border-radius: 6px; color: var(--color-emerald-soft); }
-.cms-prose pre { background: var(--color-ink-deep); border: 1px solid color-mix(in srgb, var(--color-paper) 10%, transparent); border-radius: 16px; padding: 1.1em 1.3em; overflow-x: auto; font-size: 14px; line-height: 1.6; }
-.cms-prose pre code { background: none; padding: 0; color: var(--color-paper); }
-.cms-prose img { border-radius: 20px; width: 100%; }
-.cms-prose hr { border: 0; border-top: 1px solid color-mix(in srgb, var(--color-paper) 12%, transparent); margin: 2.5em 0; }
-.cms-prose table { width: 100%; border-collapse: collapse; font-size: 15px; display: block; overflow-x: auto; }
-.cms-prose th, .cms-prose td { border-bottom: 1px solid color-mix(in srgb, var(--color-paper) 12%, transparent); padding: 0.6em 0.8em; text-align: left; }
-.cms-prose th { color: var(--color-paper); font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; }
+  60%, 100% {
+    transform: translateY(200%);
+  }
+}
 
 /* ============================================================================
-   Admin panel + ambassador portal  (<html class="app-root">)
-   Work screens: no motion, visible scrollbars, calm navy with CCP blue/cyan.
-   Nothing here touches the public site.
+   CMS RICH TEXT
    ============================================================================ */
-html.app-root {
+
+.cms-prose {
+  color: color-mix(in srgb, var(--color-paper) 82%, transparent);
+  font-size: 17.5px;
+  line-height: 1.75;
+}
+
+.cms-prose > * + * {
+  margin-top: 1.15em;
+}
+
+.cms-prose h2,
+.cms-prose h3,
+.cms-prose h4 {
+  color: var(--color-paper);
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+}
+
+.cms-prose h2 {
+  font-size: clamp(30px, 3.4vw, 46px);
+  margin-top: 1.8em;
+}
+
+.cms-prose h3 {
+  font-size: clamp(22px, 2.4vw, 30px);
+  margin-top: 1.6em;
+}
+
+.cms-prose h4 {
+  font-size: 20px;
+  margin-top: 1.4em;
+}
+
+.cms-prose a {
+  color: var(--color-emerald);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cms-prose a:hover {
+  color: var(--color-emerald-soft);
+}
+
+.cms-prose strong {
+  color: var(--color-paper);
+}
+
+.cms-prose ul,
+.cms-prose ol {
+  padding-left: 1.3em;
+}
+
+.cms-prose ul {
+  list-style: none;
+}
+
+.cms-prose ul > li {
+  position: relative;
+}
+
+.cms-prose ul > li::before {
+  content: "";
+  position: absolute;
+  left: -1.05em;
+  top: 0.72em;
+  width: 7px;
+  height: 7px;
+  background: var(--color-emerald);
+  transform: rotate(45deg);
+}
+
+.cms-prose ol {
+  list-style: decimal;
+}
+
+.cms-prose li + li {
+  margin-top: 0.4em;
+}
+
+.cms-prose blockquote {
+  border-left: 3px solid var(--color-emerald);
+  padding: 0.2em 0 0.2em 1.2em;
+  font-size: 1.2em;
+  color: var(--color-paper);
+  font-style: italic;
+}
+
+.cms-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: color-mix(in srgb, var(--color-paper) 8%, transparent);
+  padding: 0.15em 0.4em;
+  border-radius: 6px;
+  color: var(--color-emerald-soft);
+}
+
+.cms-prose pre {
+  background: var(--color-ink-deep);
+  border: 1px solid color-mix(in srgb, var(--color-paper) 10%, transparent);
+  border-radius: 16px;
+  padding: 1.1em 1.3em;
+  overflow-x: auto;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.cms-prose pre code {
+  background: none;
+  padding: 0;
+  color: var(--color-paper);
+}
+
+.cms-prose img {
+  border-radius: 20px;
+  width: 100%;
+}
+
+.cms-prose hr {
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--color-paper) 12%, transparent);
+  margin: 2.5em 0;
+}
+
+.cms-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  display: block;
+  overflow-x: auto;
+}
+
+.cms-prose th,
+.cms-prose td {
+  border-bottom: 1px solid color-mix(in srgb, var(--color-paper) 12%, transparent);
+  padding: 0.6em 0.8em;
+  text-align: left;
+}
+
+.cms-prose th {
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+/* ============================================================================
+   ADMIN — DARK PROFESSIONAL
+   Graphite surfaces / restrained blue / neutral typography
+   ============================================================================ */
+
+.admin-root {
+  --color-paper: #e8edf4;
+  --color-ink: #18232e;
+  --color-ink-2: #202d39;
+  --color-ink-deep: #101820;
+  --color-emerald: #4b8fe8;
+  --color-emerald-soft: #79adf1;
+
+  background: var(--color-ink-deep);
+  color: var(--color-paper);
+  color-scheme: dark;
+  min-height: 100vh;
+}
+
+/* ============================================================================
+   AMBASSADOR PORTAL — EXISTING NAVY / CYAN THEME
+   ============================================================================ */
+
+.portal-root {
+  --color-paper: #f3f5f4;
   --color-ink: #0a1626;
   --color-ink-2: #0f1e33;
   --color-ink-deep: #070f1b;
   --color-emerald: #2aa8e0;
   --color-emerald-soft: #7fd0f5;
+
+  background: var(--color-ink-deep);
+  color: var(--color-paper);
+  color-scheme: dark;
+  min-height: 100vh;
+}
+
+/* ============================================================================
+   ADMIN + PORTAL WORKSPACE BEHAVIOR
+   No smooth scrolling, no unnecessary animations.
+   ============================================================================ */
+
+html:has(.admin-root),
+html:has(.portal-root) {
   scrollbar-width: thin;
   scrollbar-color: rgb(255 255 255 / 0.18) transparent;
   -ms-overflow-style: auto;
   scroll-behavior: auto;
-  color-scheme: dark;
 }
-html.app-root::-webkit-scrollbar, html.app-root body::-webkit-scrollbar, html.app-root *::-webkit-scrollbar { display: block; width: 10px; height: 10px; }
-html.app-root *::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.16); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
-html.app-root *, html.app-root *::before, html.app-root *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
-html.app-root .animate-spin { animation: spin 0.8s linear infinite !important; }
-/* grid/flex children may shrink below their content, so long text truncates instead of pushing the page sideways on phones */
-html.app-root .grid > *, html.app-root main { min-width: 0; }
-html.app-root body { overflow-x: hidden; }
-html.app-root :focus-visible { outline: 2px solid var(--color-emerald-soft); outline-offset: 2px; }
-html.app-root select option { background: #0f1e33; color: #f3f5f4; }
-html.app-root input[type="checkbox"], html.app-root input[type="radio"] { accent-color: var(--color-emerald); width: 15px; height: 15px; }
-@media print { html.app-root aside, html.app-root form, html.app-root nav { display: none !important; } html.app-root body { background: #fff; color: #000; } }
+
+html:has(.admin-root)::-webkit-scrollbar,
+html:has(.portal-root)::-webkit-scrollbar,
+html:has(.admin-root) body::-webkit-scrollbar,
+html:has(.portal-root) body::-webkit-scrollbar {
+  display: block;
+  width: 10px;
+  height: 10px;
+}
+
+.admin-root *,
+.admin-root *::before,
+.admin-root *::after,
+.portal-root *,
+.portal-root *::before,
+.portal-root *::after {
+  scroll-behavior: auto !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+.admin-root .animate-spin,
+.portal-root .animate-spin {
+  animation: spin 0.8s linear infinite !important;
+}
+
+.admin-root *,
+.portal-root * {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.16) transparent;
+}
+
+.admin-root *::-webkit-scrollbar,
+.portal-root *::-webkit-scrollbar {
+  display: block;
+  width: 10px;
+  height: 10px;
+}
+
+.admin-root *::-webkit-scrollbar-thumb,
+.portal-root *::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.16);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.admin-root .grid > *,
+.admin-root main,
+.portal-root .grid > *,
+.portal-root main {
+  min-width: 0;
+}
+
+html:has(.admin-root) body,
+html:has(.portal-root) body {
+  overflow-x: hidden;
+}
+
+.admin-root :focus-visible,
+.portal-root :focus-visible {
+  outline: 2px solid var(--color-emerald-soft);
+  outline-offset: 2px;
+}
+
+.admin-root select option {
+  background: #202d39;
+  color: #e8edf4;
+}
+
+.portal-root select option {
+  background: #0f1e33;
+  color: #f3f5f4;
+}
+
+.admin-root input[type="checkbox"],
+.admin-root input[type="radio"],
+.portal-root input[type="checkbox"],
+.portal-root input[type="radio"] {
+  accent-color: var(--color-emerald);
+  width: 15px;
+  height: 15px;
+}
+
+/* ============================================================================
+   PRINT
+   ============================================================================ */
+
+@media print {
+  .admin-root aside,
+  .admin-root form,
+  .admin-root nav,
+  .portal-root aside,
+  .portal-root form,
+  .portal-root nav {
+    display: none !important;
+  }
+
+  .admin-root,
+  .portal-root {
+    background: #fff;
+    color: #000;
+  }
+}

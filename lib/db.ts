@@ -7,7 +7,7 @@
 import 'server-only';
 import mongoose from 'mongoose';
 
-const MONGODB_URI = process.env.MONGODB_URI || '';
+const MONGODB_URI = process.env.MONGODB_URI;
 
 /** True when a database is configured. Without it the site uses built-in defaults. */
 export const hasDatabase = Boolean(MONGODB_URI);
